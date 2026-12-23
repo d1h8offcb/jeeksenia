@@ -36,6 +36,21 @@ plugin-jeeksenia is a Jeedom V4 plugin for the KSENIA lares alarm
 - **Présence** : detection de présence ( 1 ) ou absence (0 )
 - **Etat** : Etat du capteur de la zone ( UN_BYPASS en mode normal , LOST si perdu )
 
+## Actions sur événements (fork)
+
+Sur la page de l'équipement racine, la section **« Actions sur événements »** permet d'associer directement des actions à des transitions d'état, sans créer de scénario Jeedom :
+
+- **Sur armement** : quand l'alarme passe de désarmée à armée
+- **Sur désarmement** : quand l'alarme passe d'armée à désarmée
+- **Sur intrusion** : quand au moins une zone passe en ALARM
+- **Sur fin d'intrusion** : quand plus aucune zone n'est en ALARM
+- **Sur sabotage** : quand au moins une zone est perdue (LOST)
+- **Sur fin de sabotage** : quand plus aucune zone n'est perdue
+
+Chaque événement accepte une liste d'actions choisies via le sélecteur de commandes Jeedom (bouton liste). Pour les commandes de type slider, couleur ou message, un champ « Valeur » permet de saisir la valeur à transmettre (ex : 70, #FF0000, texte du message). Les actions sont exécutées par le plugin au moment où l'état change (fréquence de rafraîchissement du plugin), et l'exécution est journalisée dans le log `jeeksenia`.
+
+Note : les actions ne se déclenchent pas lors du tout premier relevé après installation (état initial inconnu), uniquement sur les transitions réelles.
+
 ## Configuration
 
 ### Plugin

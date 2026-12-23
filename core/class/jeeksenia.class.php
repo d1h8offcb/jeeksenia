@@ -380,9 +380,75 @@ public static function deamon_changeAutoMode($mode) {
 		return false;
 	}
 
+	// [fork] return the current value of an info command, or null if unknown or not set yet
+	private function getCmdCurrentValue($logicalid) {
+		$cmd = $this->getCmd('info', $logicalid);
+		if (!is_object($cmd)) {
+			return null;
+		}
+		$value = $cmd->execCmd();
+		return ($value === '' || $value === null) ? null : $value;
+	}
+
+	// [fork] execute the action list stored in a configuration key (JSON array: [{"cmd":id,"human":"...","value":"..."}])
+	public function fireConfiguredActions($configkey) {
+		$json = $this->getConfiguration($configkey, '');
+		if ($json == '') {
+			return;
+		}
+		$actions = json_decode($json, true);
+		if (!is_array($actions) || count($actions) == 0) {
+			return;
+		}
+		foreach ($actions as $action) {
+			if (!isset($action['cmd']) || $action['cmd'] == '') {
+				continue;
+			}
+			$cmd = cmd::byId($action['cmd']);
+			if (!is_object($cmd)) {
+				log::add(JEEKSENIA, 'warning', __METHOD__ . ' ('.$configkey.') commande introuvable id:' . $action['cmd']);
+				continue;
+			}
+			$options = array();
+			if (isset($action['value']) && $action['value'] !== '') {
+				switch ($cmd->getSubType()) {
+					case 'slider':  $options['slider']  = $action['value']; break;
+					case 'color':   $options['color']   = $action['value']; break;
+					case 'message': $options['message'] = $action['value']; break;
+				}
+			}
+			log::add(JEEKSENIA, 'info', __METHOD__ . ' ('.$configkey.') exécution de ' . $cmd->getHumanName());
+			try {
+				$cmd->execCmd($options);
+			} catch (Exception $e) {
+				log::add(JEEKSENIA, 'error', __METHOD__ . ' ('.$configkey.') erreur à l\'exécution de ' . $cmd->getHumanName() . ' : ' . $e->getMessage());
+			}
+		}
+	}
+
+	// [fork] fire the on/off action lists when a binary state changes
+	// never fires when the previous value is unknown (first population after install) to avoid spurious actions
+	private function fireOnChange($old, $new, $keyOn, $keyOff, $label) {
+		if (is_null($old) || is_null($new)) {
+			return;
+		}
+		if ((string)$old === (string)$new) {
+			return;
+		}
+		log::add(JEEKSENIA, 'info', __METHOD__ . ' ' . $label . ' : ' . $old . ' -> ' . $new);
+		$this->fireConfiguredActions( ((int)$new == 1) ? $keyOn : $keyOff );
+	}
+
 	public function refreshFromKSenia() {
 		log::add(JEEKSENIA, 'debug', __METHOD__ .' id:' . $this->getId());
+		// [fork] capture previous binary states to detect transitions and fire configured actions
+		$old_intrusion = $this->getCmdCurrentValue('intrusion');
+		$old_sabotage = $this->getCmdCurrentValue('sabotage');
+		$old_armement = $this->getCmdCurrentValue('armement');
+
 		$xml = $this->xmlKSeniaHttpCall( self::$_urls['zoneStatus'] );
+		$intrusion = null;
+		$sabotage = null;
 		if (is_object($xml)) {
 			$arr = $xml->xpath("//zone");
 			$count = 0;
@@ -399,7 +465,12 @@ public static function deamon_changeAutoMode($mode) {
 			$this->checkAndUpdateCmd('intrusion', $intrusion);
 			$this->checkAndUpdateCmd('sabotage', $sabotage);
 		}
+		// [fork] fire user-configured actions on intrusion / sabotage transitions
+		$this->fireOnChange($old_intrusion, $intrusion, 'actions_intrusion', 'actions_fin_intrusion', 'intrusion');
+		$this->fireOnChange($old_sabotage, $sabotage, 'actions_sabotage', 'actions_fin_sabotage', 'sabotage');
+
 		$xml = $this->xmlKSeniaHttpCall( self::$_urls['partitionStatus'] );
+		$anyarmed = null;
 		if (is_object($xml)) {
 			$arr = $xml->xpath("//partition");
 			$anyarmed = 0;
@@ -414,6 +485,8 @@ public static function deamon_changeAutoMode($mode) {
 			// [fork] global arming state: 1 if at least one partition is armed
 			$this->checkAndUpdateCmd('armement', $anyarmed);
 		}
+		// [fork] fire user-configured actions on arming transitions
+		$this->fireOnChange($old_armement, $anyarmed, 'actions_armement', 'actions_desarmement', 'armement');
 		return null;
 	}
 

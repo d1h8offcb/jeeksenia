@@ -24,6 +24,7 @@ foreach ($eqLogics as $eqLogic) {
 		}
 	}
 }	
+
 sendVarToJS('mapEqToCommands', $mapEqToCommands);
 sendVarToJS('eqType', $plugin->getId());
 ?>
@@ -219,6 +220,71 @@ sendVarToJS('eqType', $plugin->getId());
 							<div class="form-group">
 								<div class="table-responsive">
 									<span id="jeeksenia-events">to do add events here</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- [fork] Actions sur événements : listes d'actions configurables exécutées par le plugin au changement d'état -->
+						<div class="col-lg-6 jeeksenia-root">
+							<legend><i class="fas fa-bolt"></i> {{Actions sur événements}}</legend>
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_armement">
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_desarmement">
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_intrusion">
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_fin_intrusion">
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_sabotage">
+							<input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="actions_fin_sabotage">
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur armement}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand l'alarme passe de désarmée à armée}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_armement"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur désarmement}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand l'alarme passe d'armée à désarmée}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_desarmement"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur intrusion}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand une zone passe en ALARM (au moins une partition armée)}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_intrusion"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur fin d'intrusion}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand plus aucune zone n'est en ALARM}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_fin_intrusion"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur sabotage}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand au moins une zone est perdue (LOST)}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_sabotage"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Sur fin de sabotage}}
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand plus aucune zone n'est perdue}}"></i></sup>
+								</label>
+								<div class="col-sm-7">
+									<div class="jeeksenia-actions" data-configkey="actions_fin_sabotage"></div>
+									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
 								</div>
 							</div>
 						</div>

@@ -10,6 +10,7 @@ Fork du plugin original [amg0/plugin-jeeksenia](https://github.com/amg0/plugin-j
 
 Modifications (voir `docs/fr_FR/changelog.md`) :
 
+- **Actions sur événements** configurables directement dans la page de l'équipement racine (sur armement, désarmement, intrusion, fin d'intrusion, sabotage, fin de sabotage), exécutées par le plugin au changement d'état, sans scénario Jeedom
 - nouvelles commandes info utilisables comme déclencheurs de scénario : **Armement**, **Intrusion**, **Sabotage** sur l'équipement racine, et une commande binaire « (armé) » par partition
 - robustesse des identifiants chiffrés (mot de passe / PIN) : message d'erreur explicite après une mise à jour du core Jeedom si les valeurs ne sont plus déchiffrables
 - corrections de bug (variable indéfinie, `scenariosOptions` en échec, `isHistorized` explicite, équipements désactivés non interrogés)

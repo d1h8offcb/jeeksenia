@@ -4,6 +4,15 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 23/12/2026 (v1.0.2 - fork d1h8offcb)
+
+- **Actions sur événements configurables directement dans le plugin** : sur la page de l'équipement racine, une nouvelle section « Actions sur événements » permet d'associer des listes d'actions (sélecteur de commandes natif Jeedom, avec valeur pour les commandes slider/couleur/message) exécutées par le plugin au changement d'état :
+  - **Sur armement** / **Sur désarmement** : l'alarme passe d'armée à désarmée ou inversement
+  - **Sur intrusion** / **Sur fin d'intrusion** : au moins une zone passe en ALARM / plus aucune
+  - **Sur sabotage** / **Sur fin de sabotage** : au moins une zone est perdue (LOST) / plus aucune
+- Les actions ne se déclenchent pas au tout premier relevé après installation (état initial inconnu), uniquement sur les transitions réelles
+- Exécution journalisée dans le log `jeeksenia` (niveau info), erreurs d'exécution capturées et journalisées
+
 ## 23/12/2026 (v1.0.1 - fork d1h8offcb)
 
 - **Nouvelles commandes info sur l'équipement racine**, directement utilisables comme déclencheurs de scénario :

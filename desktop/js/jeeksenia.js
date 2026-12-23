@@ -36,6 +36,11 @@ function printEqLogic(eqLogic) {
     // root equipment
     $(".jeeksenia-root").show();
 
+    // [fork] render the event action lists from the equipment configuration
+    JEEKSENIA_EVENTS.forEach(function(ev) {
+      jeekseniaRenderEventActions(eqLogic, ev.key);
+    });
+
     // get events
     // retrieve ID of configpush command
     idgetevents = mapEqToCommands[eqLogic.id].getevents;
@@ -54,7 +59,7 @@ function printEqLogic(eqLogic) {
           level: 'danger'
         });
       },
-      success:  function(newvalue) {        
+      success:  function(newvalue) {       
         //console.log(newvalue);
         jeedom.cmd.execute({
           id: idevents,
@@ -160,3 +165,118 @@ function addCmdToTable(_cmd) {
     }
   })
 }
+
+/* [fork] Actions sur événements : listes d'actions configurables exécutées par le plugin au changement d'état */
+
+var JEEKSENIA_EVENTS = [
+  {key: 'actions_armement',      label: 'sur armement'},
+  {key: 'actions_desarmement',   label: 'sur désarmement'},
+  {key: 'actions_intrusion',     label: 'sur intrusion'},
+  {key: 'actions_fin_intrusion', label: 'sur fin d intrusion'},
+  {key: 'actions_sabotage',      label: 'sur sabotage'},
+  {key: 'actions_fin_sabotage',  label: 'sur fin de sabotage'}
+]
+
+/* serialize the rows of a container into the hidden eqLogicAttr input */
+function jeekseniaSerializeActions(container) {
+  var configkey = container.attr('data-configkey')
+  var arr = []
+  container.find('.jeeksenia-action-row').each(function() {
+    var cmdid = $(this).find('.jeeksenia-action-cmd').val()
+    if (cmdid === '' || cmdid === undefined) {
+      return
+    }
+    arr.push({
+      cmd: cmdid,
+      human: $(this).find('.jeeksenia-action-human').val(),
+      subType: $(this).find('.jeeksenia-action-subtype').val(),
+      value: $(this).find('.jeeksenia-action-value').val()
+    })
+  })
+  $('input.eqLogicAttr[data-l2key="' + configkey + '"]').val(JSON.stringify(arr))
+}
+
+/* append one action row to a container */
+function jeekseniaRenderActionRow(container, action) {
+  action = action || {}
+  var row = $('<div class="jeeksenia-action-row" style="display:flex;gap:4px;margin-bottom:4px;align-items:center;"></div>')
+  var human = $('<input class="form-control input-sm jeeksenia-action-human" readonly style="flex:1;" placeholder="Commande...">')
+  human.val(action.human || '')
+  var choose = $('<a class="btn btn-default btn-sm jeeksenia-action-choose" title="Choisir la commande"><i class="fas fa-list-alt"></i></a>')
+  var value = $('<input class="form-control input-sm jeeksenia-action-value" style="max-width:110px;display:none;" title="Valeur">')
+  value.val(action.value || '')
+  var del = $('<a class="btn btn-danger btn-sm jeeksenia-action-del" title="Supprimer"><i class="fas fa-trash"></i></a>')
+  var cmdhidden = $('<input type="hidden" class="jeeksenia-action-cmd">')
+  cmdhidden.val(action.cmd || '')
+  var subtypehidden = $('<input type="hidden" class="jeeksenia-action-subtype">')
+  subtypehidden.val(action.subType || '')
+  row.append(human, choose, value, del, cmdhidden, subtypehidden)
+  if (action.subType === 'slider' || action.subType === 'color' || action.subType === 'message') {
+    value.show()
+    value.attr('placeholder', action.subType === 'slider' ? 'Valeur' : (action.subType === 'color' ? '#RRGGBB' : 'Message'))
+  }
+  container.append(row)
+  return row
+}
+
+/* render the whole list for one event from the equipment configuration */
+function jeekseniaRenderEventActions(eqLogic, configkey) {
+  var container = $('.jeeksenia-actions[data-configkey="' + configkey + '"]')
+  if (container.length == 0) {
+    return
+  }
+  container.empty()
+  var cfg = ''
+  if (eqLogic && eqLogic.configuration && eqLogic.configuration[configkey]) {
+    cfg = eqLogic.configuration[configkey]
+  }
+  var arr = []
+  try {
+    arr = JSON.parse(cfg || '[]')
+    if (!Array.isArray(arr)) { arr = [] }
+  } catch (e) {
+    arr = []
+  }
+  var self = this
+  arr.forEach(function(a) {
+    jeekseniaRenderActionRow(container, a)
+  })
+  $('input.eqLogicAttr[data-l2key="' + configkey + '"]').val(cfg || '[]')
+}
+
+/* bouton "Ajouter une action" */
+$(document).on('click', '.jeeksenia-action-add', function() {
+  var container = $(this).closest('div').find('.jeeksenia-actions')
+  jeekseniaRenderActionRow(container, {})
+})
+
+/* bouton "Choisir la commande" : sélecteur de commandes natif Jeedom */
+$(document).on('click', '.jeeksenia-action-choose', function() {
+  var row = $(this).closest('.jeeksenia-action-row')
+  var container = $(this).closest('.jeeksenia-actions')
+  jeedom.cmd.getSelectModal({cmd: {type: 'action'}}, function(result) {
+    row.find('.jeeksenia-action-human').val(result.human)
+    row.find('.jeeksenia-action-cmd').val(result.cmd.id)
+    row.find('.jeeksenia-action-subtype').val(result.cmd.subType)
+    var valueInput = row.find('.jeeksenia-action-value')
+    if (result.cmd.subType === 'slider' || result.cmd.subType === 'color' || result.cmd.subType === 'message') {
+      valueInput.show()
+      valueInput.attr('placeholder', result.cmd.subType === 'slider' ? 'Valeur' : (result.cmd.subType === 'color' ? '#RRGGBB' : 'Message'))
+    } else {
+      valueInput.hide().val('')
+    }
+    jeekseniaSerializeActions(container)
+  })
+})
+
+/* bouton corbeille */
+$(document).on('click', '.jeeksenia-action-del', function() {
+  var container = $(this).closest('.jeeksenia-actions')
+  $(this).closest('.jeeksenia-action-row').remove()
+  jeekseniaSerializeActions(container)
+})
+
+/* champ valeur */
+$(document).on('change', '.jeeksenia-action-value', function() {
+  jeekseniaSerializeActions($(this).closest('.jeeksenia-actions'))
+})
