@@ -38,7 +38,7 @@ class jeeksenia extends eqLogic {
 
 	/*
 	* Permet de définir les possibilités de personnalisation du widget (en cas d'utilisation de la fonction 'toHtml' par exemple)
-	* Tableau multidimensionnel - exemple: array('custom' => true, 'custom::layout' => false)
+	* Tableau multidimensionnel - exemple : array('custom' => true, 'custom::layout' => false)
 	public static $_widgetPossibility = array();
 	*/
 
@@ -49,7 +49,6 @@ class jeeksenia extends eqLogic {
 public static $_encryptConfigKey = array('pincode', 'password');
 
 	/*     * ***********************Methode static*************************** */
-/*     * ***********************Methode static*************************** */
 
 public static function daemon() {
 	log::add(JEEKSENIA, 'debug', __METHOD__ . ' running: start');
@@ -58,7 +57,8 @@ public static function daemon() {
 	// for all root equipments
 	foreach (self::byType(JEEKSENIA) as $eqLogic) {
 		// only the root equipment must refresh data from the KSENIA
-		if (is_null( $eqLogic->getConfiguration('type',null) )) {
+		// [fork] do not poll disabled equipments
+		if (is_null( $eqLogic->getConfiguration('type',null) ) && $eqLogic->getIsEnable() == 1) {
 			$eqLogic->refreshFromKSenia();
 		}
 	}
@@ -124,36 +124,6 @@ public static function deamon_changeAutoMode($mode) {
 	public static function cron() {}
 	*/
 
-	/*
-	* Fonction exécutée automatiquement toutes les 5 minutes par Jeedom
-	public static function cron5() {}
-	*/
-
-	/*
-	* Fonction exécutée automatiquement toutes les 10 minutes par Jeedom
-	public static function cron10() {}
-	*/
-
-	/*
-	* Fonction exécutée automatiquement toutes les 15 minutes par Jeedom
-	public static function cron15() {}
-	*/
-
-	/*
-	* Fonction exécutée automatiquement toutes les 30 minutes par Jeedom
-	public static function cron30() {}
-	*/
-
-	/*
-	* Fonction exécutée automatiquement toutes les heures par Jeedom
-	public static function cronHourly() {}
-	*/
-
-	/*
-	* Fonction exécutée automatiquement tous les jours par Jeedom
-	public static function cronDaily() {}
-	*/
-
 	/*     * *********************Méthodes d'instance************************* */
 
 	// Fonction exécutée automatiquement avant la création de l'équipement
@@ -194,9 +164,13 @@ public static function deamon_changeAutoMode($mode) {
 				break;
 			}
 			default: {  // Root Equipment
-						// do this only for update such that the initial parameters are set ( ipaddr etc ) and comm can happen with KSENIA
+					// do this only for update such that the initial parameters are set ( ipaddr etc ) and comm can happen with KSENIA
 				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'binary', 1, 'ENERGY_STATE' );
 				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'numeric', 1, 'GENERIC_INFO' );
+				// [fork] new info commands usable as scenario triggers
+				$this->createOrUpdateCommand( 'Armement', 'armement', 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
+				$this->createOrUpdateCommand( 'Intrusion', 'intrusion', 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
+				$this->createOrUpdateCommand( 'Sabotage', 'sabotage', 'info', 'binary', 1, 'SABOTAGE' );
 				$this->createOrUpdateCommand( 'Product Name', 'productname', 'info', 'string', 1, 'GENERIC_INFO' );
 				$this->createOrUpdateCommand( 'Product Version', 'productversion', 'info', 'string', 1, 'GENERIC_INFO' );
 				$this->createOrUpdateCommand( 'Scénarios', 'scenarios', 'info', 'string', 0, 'GENERIC_INFO' );
@@ -246,7 +220,7 @@ public static function deamon_changeAutoMode($mode) {
 	*/
 
 	/*
-	* Permet de modifier l'affichage du widget (également utilisable par les commandes)
+	* Permet de modifier l'affichage du widget (également utilisable pour les commandes)
 	public function toHtml($_version = 'dashboard') {}
 	*/
 
@@ -264,11 +238,11 @@ public static function deamon_changeAutoMode($mode) {
 	* Exemple avec la variable "param3"
 	public static function postConfig_param3($value) {
 		// no return value
-	}≠±
+	}
 	*/
 
 	// Logical ID for child equipment
-	// rootid_xxxn xxx is ksenia class and n is the index
+	// rootid_xxx n xxx is ksenia class and n is the index
 	public function buildLogicalID($suffix) {
 		return $this->getId()."_".$suffix;
 	}
@@ -336,25 +310,33 @@ public static function deamon_changeAutoMode($mode) {
 				'Authorization: Basic '. base64_encode($this->getConfigCredentials())
 			],
 			CURLOPT_TIMEOUT => 30
-		]);		
+		]);	
 
-		$result['response'] = curl_exec($ch);							// output string
+		$result['response'] = curl_exec($ch);						// output string
 		$result['http_code'] = curl_getinfo($ch,CURLINFO_HTTP_CODE);	// HTTP Return code
 		$result['ok'] =  ($result['response'] !== false) && ($result['http_code'] == 200) ;
 		if ( ! $result['ok'] ) {
 			$this->checkAndUpdateCmd('status', 0);
 			$result['curl_error'] = curl_error($ch);
 			log::add(JEEKSENIA, 'error', __METHOD__ .' Http code: ' . $result['http_code']  . ' Curl error: ' . $result['curl_error']);
+			// [fork] explicit diagnosis on authentication failures
+			if ($result['http_code'] == 401) {
+				log::add(JEEKSENIA, 'error', __METHOD__ .' authentification refusée par la centrale (401) : vérifier et re-saisir User Name et Mot de passe dans la configuration de l\'équipement');
+			}
+			// [fork] encrypted credentials can come out empty after a Jeedom core update : warn instead of failing silently
+			if ($this->getConfiguration('username','') == '' || $this->getConfiguration('password','') == '') {
+				log::add(JEEKSENIA, 'error', __METHOD__ .' identifiants vides : après une mise à jour du core Jeedom, le mot de passe chiffré doit être re-saisi dans la configuration de l\'équipement');
+			}
 		} else {
 			log::add(JEEKSENIA, 'debug', __METHOD__ .sprintf(' response:%s',$result['response']));
 			$this->checkAndUpdateCmd('status', 1);
 		}
 		// $header_size = curl_getinfo($ch,CURLINFO_HEADER_SIZE);
-		// $result['header'] = substr($response, 0, $header_size);
+        // $result['header'] = substr($response, 0, $header_size);
         // $result['body'] = substr( $response, $header_size );
         // $result['last_url'] = curl_getinfo($ch,CURLINFO_EFFECTIVE_URL);
 
-		curl_close($ch);		// close curl resource to free up system resources
+		curl_close($ch);	// close curl resource to free up system resources
 		return $result;
 	}
 
@@ -404,17 +386,33 @@ public static function deamon_changeAutoMode($mode) {
 		if (is_object($xml)) {
 			$arr = $xml->xpath("//zone");
 			$count = 0;
+			$intrusion = 0;
+			$sabotage = 0;
 			foreach( $arr as $key=>$zone ) {
 				$count += $this->updateChildEQStatus($key,$zone->status, $zone->bypass);
+				// [fork] compute global intrusion / sabotage flags
+				if ((string)$zone->status == 'ALARM') { $intrusion = 1; }
+				if ((string)$zone->status == 'LOST') { $sabotage = 1; }
 			}
 			$this->checkAndUpdateCmd('presence', $count);	// NORMAL ou ALARM ou LOST
+			// [fork] global info commands, usable directly as scenario triggers
+			$this->checkAndUpdateCmd('intrusion', $intrusion);
+			$this->checkAndUpdateCmd('sabotage', $sabotage);
 		}
 		$xml = $this->xmlKSeniaHttpCall( self::$_urls['partitionStatus'] );
 		if (is_object($xml)) {
 			$arr = $xml->xpath("//partition");
+			$anyarmed = 0;
 			foreach( $arr as $key=>$partition ) {
-				$this->checkAndUpdateCmd('P_'.$key, (string)$partition);
+				$status = (string)$partition;
+				$this->checkAndUpdateCmd('P_'.$key, $status);
+				// [fork] binary arming state per partition, robust to ARMED / PART_ARMED / DISARMED
+				$armed = ( (stripos($status,'DISARM') === false) && (stripos($status,'ARM') !== false) ) ? 1 : 0;
+				$this->checkAndUpdateCmd('A_'.$key, $armed);
+				if ($armed) { $anyarmed = 1; }
 			}
+			// [fork] global arming state: 1 if at least one partition is armed
+			$this->checkAndUpdateCmd('armement', $anyarmed);
 		}
 		return null;
 	}
@@ -444,6 +442,11 @@ public static function deamon_changeAutoMode($mode) {
 			$result = array();
 			$scenario_names = $xml->xpath("//scenario");
 			$xml = $this->xmlKSeniaHttpCall( self::$_urls["scenarioOptions"] );
+			// [fork] guard against a failed http call on scenario options
+			if (!is_object($xml)) {
+				log::add(JEEKSENIA, 'warning', __METHOD__ .' impossible de récupérer scenariosOptions depuis la centrale');
+				return false;
+			}
 			$arr = $xml->xpath("//scenario");
 			foreach ($arr as $idx=>$sc_descr) {
 				if ((string)$sc_descr->abil == "TRUE") {					
@@ -461,7 +464,9 @@ public static function deamon_changeAutoMode($mode) {
 			$arr = $xml->xpath("//partition");
 			foreach( $arr as $key=>$partition ) {
 				if (strlen($partition)>0) {
-					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'GENERIC_INFO' );
+					// [fork] partition status text uses ALARM_MODE generic type, and a binary arming command is created alongside
+					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'ALARM_MODE' );
+					$this->createOrUpdateCommand( (string)$partition.' (armé)', 'A_'.$key, 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
 				}
 			}
 		}
@@ -477,13 +482,25 @@ public static function deamon_changeAutoMode($mode) {
 			$map = json_decode( $cmd_scenario->execCmd() ,true );
 			//$map = $this->getConfiguration('scenarios',array());
 			if (!is_null($map)) {
-				// remove S_ from cmd logical id		
+				if ( !isset($map[$cmdid]) ) {
+					// [fork] scenario unknown: probably reprogrammed on the centrale, ask for a re-save of the root equipment
+					log::add(JEEKSENIA, 'warning', __METHOD__ .sprintf(' scénario inconnu:%s. Sauvegarder l\'équipement racine pour rafraichir la liste des scénarios',$cmdid));
+					return null;
+				}
+				// remove S_ from cmd logical id				
 				$sc_id = substr( $cmdid,2 );
 				
 				// add the pincode if necessary
-				$pinstr = ($map[$cmdid]['nopin']=="FALSE") 
-							? "&pin=" . $this->getConfiguration('pincode','') 
-							: '';
+				$pinstr = '';
+				if ($map[$cmdid]['nopin']=="FALSE") {
+					// [fork] empty pincode happens after a Jeedom core update: encrypted value must be re-entered
+					$pincode = $this->getConfiguration('pincode','');
+					if ($pincode == '') {
+						log::add(JEEKSENIA, 'error', __METHOD__ .' PIN code vide : re-saisir le PIN code dans la configuration de l\'équipement (après une mise à jour du core, les valeurs chiffrées doivent être re-saisies)');
+						return null;
+					}
+					$pinstr = "&pin=" . $pincode;
+				}
 				
 				//make the call
 				$url = "xml/cmd/cmdOk.xml?cmd=setMacro" . $pinstr . "&macroId=" . $sc_id . "&redirectPage=/xml/cmd/cmdError.xml";
@@ -502,7 +519,8 @@ public static function deamon_changeAutoMode($mode) {
 	}
 
 	public function createOrUpdateChildEQ($category,$type,$child,$enable=0,$visible=0,$name=null) {
-		log::add(JEEKSENIA, 'debug', __METHOD__ .sprintf(' for root:%d child:%s name:%s',$this->getId(),$chil,$name??''));
+		// [fork] fixed undefined variable in the log line
+		log::add(JEEKSENIA, 'debug', __METHOD__ .sprintf(' for root:%d child:%s name:%s',$this->getId(),$child,$name??''));
 		//$child = ;
 		$eqLogic = self::byLogicalId( $this->buildLogicalID($child) , JEEKSENIA);
 
@@ -521,21 +539,13 @@ public static function deamon_changeAutoMode($mode) {
 			 $eqLogic->save(); 
 		}
 		else {
-			 // todo : if object is not new, try not to change its parent ID
-			 // but should we verify that the old parent id is still a valid object ???
-			 //$eqLogic->setObject_id($this->getObject_id());  // same parent as root parent
+		 // todo : if object is not new, try not to change its parent ID
+		 // but should we verify that the old parent id is still a valid object ???
+		 //$eqLogic->setObject_id($this->getObject_id());  // same parent as root parent
 		}
 	}
 
-/* 	public function removeChildEQ( $child ) {
-		log::add(JEEKSENIA, 'debug', __METHOD__ .' root id:' . $this->getId() . ' child:' . $child);
-		$eqLogic = self::byLogicalId( $this->buildLogicalID($child) , JEEKSENIA);
-		if (is_object($eqLogic)) {
-			$eqLogic->remove();
-		}
-	} */
-
-	public function createOrUpdateCommand( $name, $logicalid, $type, $subtype, $is_visible, $generic_type, $is_inverted=false, $template=null, $targetcmdid=null) {
+	public function createOrUpdateCommand( $name, $logicalid, $type, $subtype, $is_visible, $generic_type, $is_inverted=false, $template=null, $targetcmdid=null, $is_historized=false) {
 		log::add(JEEKSENIA, 'debug', __METHOD__ .' name:' . $name);
 		$cmd = $this->getCmd(null, $logicalid);
 		if (!is_object($cmd)) {
@@ -546,6 +556,8 @@ public static function deamon_changeAutoMode($mode) {
 			$cmd->setSubType($subtype);
 			$cmd->setLogicalId($logicalid);
 			$cmd->setIsVisible($is_visible);
+			// [fork] isHistorized must always be set explicitly (MySQL strict mode)
+			$cmd->setIsHistorized($is_historized ? 1 : 0);
 			//$cmd->setDisplay('generic_type', $generic_type);
 			$cmd->setGeneric_type($generic_type);
 			$cmd->setDisplay('invertBinary',$is_inverted ? 1 : 0);
@@ -558,7 +570,6 @@ public static function deamon_changeAutoMode($mode) {
 				$cmd->setTemplate('mobile',$template );    		//template pour le mobile
 			}
 			// $cmd->setUnite('');
-			// $cmd->setIsHistorized(0);
 			$cmd->save();
 		} else {
 			if ($cmd->getDisplay('generic_type') == "") {
@@ -582,7 +593,6 @@ class jeekseniaCmd extends cmd {
 	*/
 
 	/*     * ***********************Methode static*************************** */
-
 
 	/*     * *********************Methode d'instance************************* */
 

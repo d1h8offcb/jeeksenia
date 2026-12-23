@@ -20,11 +20,15 @@ plugin-jeeksenia is a Jeedom V4 plugin for the KSENIA lares alarm
 
 - **Etat** : 1 si la connectivité fonctionne et que l'on recoit des donnees
 - **Présence** : compte le nombre de zone(s) qui detecte une presence ( 0 rien,  1 ou plus = le nombre de detecteur(s) avec présence confirmée)
+- **Armement** (fork) : 1 si au moins une partition de l'alarme est armée, 0 sinon. Historisée. Utilisable directement comme déclencheur de scénario (ex : déclencher quand l'alarme s'arme ou se désarme)
+- **Intrusion** (fork) : 1 si au moins une zone est en ALARM. Historisée. Utilisable directement comme déclencheur de scénario (ex : `#[Alarme][Centrale][Intrusion]# == 1`), sans avoir à tester chaque zone puis l'état d'armement
+- **Sabotage** (fork) : 1 si au moins une zone est perdue (LOST)
 - **Product Name** : return the KSenia product name. this plugin only works for KSENIA lares ( should work for 16IP or 48IP )
-- **Product Version** : return the KSenia product version : High.Low.Build
+- **Product Version** : return the Ksenia product version : High.Low.Build
 - **Events** : the last list of events downloaded from the alarm with the 'Show Event' action
 - **Show Events** : an action to trigger the refresh of the list of event. there is a custom widget for that command called jeeksenia::dispevent which enable clicking on that action button on the dashboard and open a model to display the list of events
-- **per each partition** : an info command for each partition that will contain the partition status
+- **per each partition** : an info command for each partition that will contain the partition status (type générique ALARM_MODE)
+- **per each partition** (fork) : une commande info binaire supplémentaire « nom de partition (armé) », historisée, qui vaut 1 quand la partition est armée
 - **per each scenario** : an action command is created for every single scenario programmed in the KSenia. the command's name is the scenario's name. triggering the action, will call the scenario in KSenia, based on the PIN code entered in the root equipement configuration
 
 ### KSenia Zone equipment
@@ -48,7 +52,7 @@ plugin-jeeksenia is a Jeedom V4 plugin for the KSENIA lares alarm
 - **Mot de passe** : le mot de passe
 - **PIN code** : le pin code pour activer les scenarios/partitions
 
-NOTE:  Encryption: le `password` et le `pincode` sont encryptés dans la base de donnees.
+NOTE:  Encryption: le `password` et le `pincode` sont encryptés dans la base de donnees. Après une mise à jour majeure du core Jeedom, si les identifiants ne sont plus déchiffrables (commandes scénario sans effet, erreur 401 dans le log), re-saisir le mot de passe et le PIN dans la configuration puis sauvegarder.
 
 ## Change Log
 

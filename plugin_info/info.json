@@ -2,11 +2,12 @@
 	"id" : "jeeksenia",
 	"name" : "JeeKSenia",
 	"description" : {
-		"fr_FR": "Plugin pour interfacer KSenia Lares 128 avec Jeedom"
+		"fr_FR": "Plugin pour interfacer les centrales d'alarme KSENIA Lares (16/48 IP) avec Jeedom"
 	},
 	"licence" : "AGPL",
-	"author" : "amg0",
-	"require" : "4.3.17",
+	"author" : "d1h8offcb (fork de amg0)",
+	"version" : "1.0.1",
+	"require" : "4.4",
 	"category" : "home automation protocol",
 	"hasDependency" : false,
 	"hasOwnDeamon" : true,
@@ -17,7 +18,7 @@
 	"documentation_beta" : "https://amg0.github.io/plugin-jeeksenia/#language#/",
 	"link" : {
 		"forum":"Lien vers le forum",
-		"video" : "Lien vers une video"
+		"video":"Lien vers une video"
 	},
 	"language": [
 		"fr_FR"
