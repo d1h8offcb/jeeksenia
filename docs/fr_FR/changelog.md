@@ -4,6 +4,10 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 23/12/2026 (v1.0.3 - fork d1h8offcb)
+
+- **Ergonomie** : la section « Actions sur événements » de la page de l'équipement est remontée en haut de la colonne de droite, juste après les paramètres de la centrale, pour être visible sans faire défiler la page ; les blocs « Informations » et « Evenements » passent en dessous
+
 ## 23/12/2026 (v1.0.2 - fork d1h8offcb)
 
 - **Actions sur événements configurables directement dans le plugin** : sur la page de l'équipement racine, une nouvelle section « Actions sur événements » permet d'associer des listes d'actions (sélecteur de commandes natif Jeedom, avec valeur pour les commandes slider/couleur/message) exécutées par le plugin au changement d'état :

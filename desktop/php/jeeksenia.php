@@ -203,27 +203,6 @@ sendVarToJS('eqType', $plugin->getId());
 							</div>
 						</div>
 
-						<!-- Partie droite de l'onglet "Équipement" -->
-						<!-- Affiche un champ de commentaire par défaut mais vous pouvez y mettre ce que vous voulez -->
-						<div class="col-lg-6">
-							<legend><i class="fas fa-info"></i> {{Informations}}</legend>
-							<div class="form-group">
-								<label class="col-sm-4 control-label">{{Description}}</label>
-								<div class="col-sm-6">
-									<textarea class="form-control eqLogicAttr autogrow" data-l1key="comment"></textarea>
-								</div>
-							</div>
-						</div>
-
-						<div class="col-lg-6">
-							<legend><i class="far fa-calendar-alt"></i> {{Evenements}}</legend>
-							<div class="form-group">
-								<div class="table-responsive">
-									<span id="jeeksenia-events">to do add events here</span>
-								</div>
-							</div>
-						</div>
-
 						<!-- [fork] Actions sur événements : listes d'actions configurables exécutées par le plugin au changement d'état -->
 						<div class="col-lg-6 jeeksenia-root">
 							<legend><i class="fas fa-bolt"></i> {{Actions sur événements}}</legend>
@@ -285,6 +264,27 @@ sendVarToJS('eqType', $plugin->getId());
 								<div class="col-sm-7">
 									<div class="jeeksenia-actions" data-configkey="actions_fin_sabotage"></div>
 									<a class="btn btn-xs btn-default jeeksenia-action-add"><i class="fas fa-plus-circle"></i> {{Ajouter une action}}</a>
+								</div>
+							</div>
+						</div>
+
+						<!-- Partie droite de l'onglet "Équipement" -->
+						<!-- Affiche un champ de commentaire par défaut mais vous pouvez y mettre ce que vous voulez -->
+						<div class="col-lg-6">
+							<legend><i class="fas fa-info"></i> {{Informations}}</legend>
+							<div class="form-group">
+								<label class="col-sm-4 control-label">{{Description}}</label>
+								<div class="col-sm-6">
+									<textarea class="form-control eqLogicAttr autogrow" data-l1key="comment"></textarea>
+								</div>
+							</div>
+						</div>
+
+						<div class="col-lg-6">
+							<legend><i class="far fa-calendar-alt"></i> {{Evenements}}</legend>
+							<div class="form-group">
+								<div class="table-responsive">
+									<span id="jeeksenia-events">to do add events here</span>
 								</div>
 							</div>
 						</div>
