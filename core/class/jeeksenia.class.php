@@ -653,10 +653,20 @@ public static function deamon_changeAutoMode($mode) {
 				$cmd->save();
 			}
 			// [fork] apply the plugin widget template to existing commands, unless the user has chosen a custom widget
-			if (!is_null($template) && in_array($cmd->getTemplate('dashboard'), array('', 'default'))) {
-				$cmd->setTemplate('dashboard',$template );   	//template pour le dashboard
-				$cmd->setTemplate('mobile',$template );   		//template pour le mobile
-				$cmd->save();
+			// [fork] jeedom core preSave forces empty cmd templates to 'core::default', so it must be in the default list
+			if (!is_null($template)) {
+				$changed = false;
+				if (in_array($cmd->getTemplate('dashboard'), array('', 'default', 'core::default'))) {
+					$cmd->setTemplate('dashboard',$template );   	//template pour le dashboard
+					$changed = true;
+				}
+				if (in_array($cmd->getTemplate('mobile'), array('', 'default', 'core::default'))) {
+					$cmd->setTemplate('mobile',$template );   		//template pour le mobile
+					$changed = true;
+				}
+				if ($changed) {
+					$cmd->save();
+				}
 			}
 		}
 		return $cmd;

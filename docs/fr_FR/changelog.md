@@ -4,6 +4,11 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 24/12/2026 (v1.0.7 - fork d1h8offcb)
+
+- **Correctif application des widgets badges** : les templates n'étaient jamais appliqués aux commandes existantes. Cause : le core Jeedom force le widget des commandes sauvegardées à « core::default » (jamais vide), donc le test « widget vide ou default » ne matchait jamais. Le plugin considère maintenant « core::default » comme le widget par défaut et applique les badges (dashboard et mobile indépendamment), sans jamais toucher un widget personnalisé
+- Mise à jour à faire après installation : **redémarrer le daemon** (la classe a changé), puis **sauvegarder l'équipement racine** (badges Armement, Intrusion, Sabotage, partitions) et **chaque équipement zone** (badge Etat), et Ctrl+F5
+
 ## 24/12/2026 (v1.0.6 - fork d1h8offcb)
 
 - **Tuiles embellies** : nouveaux widgets badges (dashboard et mobile), rafraîchis en direct à chaque collecte :
