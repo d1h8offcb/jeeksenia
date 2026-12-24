@@ -160,7 +160,7 @@ public static function deamon_changeAutoMode($mode) {
 		switch($type) {
 			case 'zone': {	// Zone Equipment
 				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'binary', 1, 'PRESENCE',true,'timePresence' );
-				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'string', 1, 'GENERIC_INFO' );
+				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'string', 1, 'GENERIC_INFO', false, 'jeeksenia::ksstatus' );
 				break;
 			}
 			default: {  // Root Equipment
@@ -168,9 +168,9 @@ public static function deamon_changeAutoMode($mode) {
 				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'binary', 1, 'ENERGY_STATE' );
 				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'numeric', 1, 'GENERIC_INFO' );
 				// [fork] new info commands usable as scenario triggers
-				$this->createOrUpdateCommand( 'Armement', 'armement', 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
-				$this->createOrUpdateCommand( 'Intrusion', 'intrusion', 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
-				$this->createOrUpdateCommand( 'Sabotage', 'sabotage', 'info', 'binary', 1, 'SABOTAGE' );
+				$this->createOrUpdateCommand( 'Armement', 'armement', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true );
+				$this->createOrUpdateCommand( 'Intrusion', 'intrusion', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksalarm', null, true );
+				$this->createOrUpdateCommand( 'Sabotage', 'sabotage', 'info', 'binary', 1, 'SABOTAGE', false, 'jeeksenia::ksalarm' );
 				$this->createOrUpdateCommand( 'Product Name', 'productname', 'info', 'string', 1, 'GENERIC_INFO' );
 				$this->createOrUpdateCommand( 'Product Version', 'productversion', 'info', 'string', 1, 'GENERIC_INFO' );
 				$this->createOrUpdateCommand( 'Scénarios', 'scenarios', 'info', 'string', 0, 'GENERIC_INFO' );
@@ -541,8 +541,8 @@ public static function deamon_changeAutoMode($mode) {
 			foreach( $arr as $key=>$partition ) {
 				if (strlen($partition)>0) {
 					// [fork] partition status text uses ALARM_MODE generic type, and a binary arming command is created alongside
-					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'ALARM_MODE' );
-					$this->createOrUpdateCommand( (string)$partition.' (armé)', 'A_'.$key, 'info', 'binary', 1, 'GENERIC_INFO', false, null, null, true );
+					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'ALARM_MODE', false, 'jeeksenia::ksstatus' );
+					$this->createOrUpdateCommand( (string)$partition.' (armé)', 'A_'.$key, 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true );
 				}
 			}
 		}
@@ -650,6 +650,12 @@ public static function deamon_changeAutoMode($mode) {
 		} else {
 			if ($cmd->getDisplay('generic_type') == "") {
 				$cmd->setDisplay('generic_type', $generic_type);
+				$cmd->save();
+			}
+			// [fork] apply the plugin widget template to existing commands, unless the user has chosen a custom widget
+			if (!is_null($template) && in_array($cmd->getTemplate('dashboard'), array('', 'default'))) {
+				$cmd->setTemplate('dashboard',$template );   	//template pour le dashboard
+				$cmd->setTemplate('mobile',$template );   		//template pour le mobile
 				$cmd->save();
 			}
 		}

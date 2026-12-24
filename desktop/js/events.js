@@ -14,14 +14,15 @@
 * along with Jeedom. If not, see <http://www.gnu.org/licenses/>.
 */
 
-/* Permet la réorganisation des commandes dans l'équipement */
+/* Affichage des événements de la centrale dans le modal Events */
 
-
-// console.log('eqLogic_id =',eqLogic_id);
-// console.log('events =',events);
 function type2cls(k,obj) { if (parseInt(obj.type)>2) return 'text-danger' }
 
-arr = $.map(events,function(v,i){
+// [fork] guard: no events fetched, or empty log, must show a clean message instead of a JS error
+if (typeof events == 'undefined' || events == null || !events.length) {
+  $("#jeeksenia-events").html('<div class="alert alert-info">{{Aucun événement remonté par la centrale.}}</div>');
+} else {
+  arr = $.map(events,function(v,i){
     return $.extend({}, v.trace, { type:v.type });
   })
 
@@ -34,7 +35,6 @@ arr = $.map(events,function(v,i){
       'jeeksenia-htmlid',
       false,
       {
-        //'id':type2cls,
         'data':type2cls,
         'time':type2cls,
         'event':type2cls,
@@ -43,6 +43,5 @@ arr = $.map(events,function(v,i){
         'type':type2cls
       }
     );
-  //html = MyArray2Table(arr,idcolumn,viscols,caption,cls,htmlid,bResponsive) 
   $("#jeeksenia-events").html( html );
- // $('#jeeksenia-events').DataTable();
+}

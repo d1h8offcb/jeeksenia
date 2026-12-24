@@ -5,7 +5,7 @@
     <template></template>
     <script>
       $('.cmd[data-cmd_uid=#uid#]:last .action').off('click').on('click', function () {
-        jeedom.cmd.execute({id: '#id#'});
+        // [fork] the modal fetches a fresh event log from the centrale itself (see modal.events.php)
         $('#md_modal').dialog({
           title: "{{Evenements}}"
         }).load('index.php?v=d&plugin=jeeksenia&modal=modal.events&eqLogic_id=#eqLogic_id#&cmdid=#id#').dialog('open')

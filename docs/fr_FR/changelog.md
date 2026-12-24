@@ -4,6 +4,16 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 24/12/2026 (v1.0.6 - fork d1h8offcb)
+
+- **Tuiles embellies** : nouveaux widgets badges (dashboard et mobile), rafraîchis en direct à chaque collecte :
+  - **Armement** et binaires « <partition> (armé) » : badge bleu « Armé » / gris « Désarmé » avec icône bouclier
+  - **Intrusion** et **Sabotage** : badge rouge avec le nom de l'événement si déclenché, badge vert « RAS » sinon
+  - **Etat** des partitions et des zones : badge coloré selon le statut (ARMED bleu, DISARMED gris, EXIT sablier, PREALARM orange, ALARM rouge, LOST orange, NORMAL vert, BYPASSED gris)
+  - Les templates ne remplacent pas un widget personnalisé choisi manuellement sur une commande
+- **Correctif « Show Events »** : la fenêtre s'ouvrait vide. Le modal interroge maintenant lui-même la centrale (récupération fraîche côté serveur, plus de course avec l'exécution asynchrone de la commande) et affiche un message propre si aucun événement n'est disponible
+- Mise à jour à faire après installation : **redémarrer le daemon** (la classe a changé), puis **sauvegarder une fois l'équipement racine** pour appliquer les nouveaux widgets aux commandes existantes, et Ctrl+F5
+
 ## 24/12/2026 (v1.0.5 - fork d1h8offcb)
 
 - **Intrusion pilotée par la centrale** : la détection ne combine plus zone ALARM + partition armée, la centrale est la seule à décider. L'intrusion = **au moins une partition dont le statut remonté par la centrale est ALARM** (statut qu'elle n'émet que sur une partition armée en intrusion réelle, cf. statuts ARMED / ARMED_IMMEDIATE / EXIT / PREALARM / ALARM). La commande **Intrusion**, les actions « Sur intrusion » / « Sur fin d'intrusion » et les scénarios reposent tous sur cet état

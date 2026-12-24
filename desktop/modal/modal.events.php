@@ -26,8 +26,17 @@ if (!isConnect('admin')) {
 
 $eqid = init('eqLogic_id');
 $eqLogic = eqLogic::byId( $eqid );
+// [fork] fetch a fresh event log from the centrale before displaying it:
+// no more race with an asynchronous command execution, the modal always shows the latest events
+if (is_object($eqLogic) && method_exists($eqLogic, 'getEventsFromKSenia')) {
+    $eqLogic->getEventsFromKSenia();
+}
 $cmd = cmd::byEqLogicIdAndLogicalId(  $eqid,  'events' );
-$events = json_decode($cmd->execCmd());
+// [fork] guards: missing command or empty log must show a clean message, not an empty window
+$events = (is_object($cmd)) ? json_decode($cmd->execCmd()) : null;
+if (!is_array($events)) {
+    $events = array();
+}
 
 //sendVarToJs('cmdid', init('cmdid'));
 sendVarToJs('eqLogic_id', $eqid );
