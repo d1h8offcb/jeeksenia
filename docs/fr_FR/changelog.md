@@ -4,6 +4,12 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 24/12/2026 (v1.0.5 - fork d1h8offcb)
+
+- **Intrusion pilotée par la centrale** : la détection ne combine plus zone ALARM + partition armée, la centrale est la seule à décider. L'intrusion = **au moins une partition dont le statut remonté par la centrale est ALARM** (statut qu'elle n'émet que sur une partition armée en intrusion réelle, cf. statuts ARMED / ARMED_IMMEDIATE / EXIT / PREALARM / ALARM). La commande **Intrusion**, les actions « Sur intrusion » / « Sur fin d'intrusion » et les scénarios reposent tous sur cet état
+- Les zones (ALARM/LOST) restent visibles par équipement zone pour le diagnostic ; le sabotage reste calculé sur les zones LOST (perte de communication, indépendante de l'armement)
+- Mise à jour à faire après installation : **redémarrer le daemon** (la classe a changé)
+
 ## 24/12/2026 (v1.0.4 - fork d1h8offcb)
 
 - **Correctif intrusion** : les actions « Sur intrusion » ne se déclenchaient que sur l'état ALARM d'une zone, même centrale désarmée. L'intrusion est désormais la conjonction **au moins une zone en ALARM ET au moins une partition armée** : une zone qui passe en ALARM alors que tout est désarmé laisse la commande Intrusion à 0 et ne déclenche ni les actions ni les scénarios
