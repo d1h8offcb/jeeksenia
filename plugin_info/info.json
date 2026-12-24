@@ -6,7 +6,7 @@
 	},
 	"licence" : "AGPL",
 	"author" : "d1h8offcb (fork de amg0)",
-	"version" : "1.0.3",
+	"version" : "1.0.4",
 	"require" : "4.4",
 	"category" : "home automation protocol",
 	"hasDependency" : false,

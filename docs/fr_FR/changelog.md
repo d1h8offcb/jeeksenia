@@ -4,6 +4,14 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 24/12/2026 (v1.0.4 - fork d1h8offcb)
+
+- **Correctif intrusion** : les actions « Sur intrusion » ne se déclenchaient que sur l'état ALARM d'une zone, même centrale désarmée. L'intrusion est désormais la conjonction **au moins une zone en ALARM ET au moins une partition armée** : une zone qui passe en ALARM alors que tout est désarmé laisse la commande Intrusion à 0 et ne déclenche ni les actions ni les scénarios
+- Conséquence : désarmer pendant une intrusion déclenche « Sur fin d'intrusion » (l'événement est terminé)
+- La commande **Intrusion** (déclencheur de scénario) suit la même logique ; les états des zones (ALARM/LOST) restent visibles sur chaque équipement zone
+- Les partitions sont interrogées avant les zones dans le cycle de rafraîchissement ; si l'interrogation des partitions échoue, la commande Intrusion et ses actions ne sont pas touchées pendant ce cycle
+- Mise à jour à faire après installation : **redémarrer le daemon** (la classe a changé)
+
 ## 23/12/2026 (v1.0.3 - fork d1h8offcb)
 
 - **Ergonomie** : la section « Actions sur événements » de la page de l'équipement est remontée en haut de la colonne de droite, juste après les paramètres de la centrale, pour être visible sans faire défiler la page ; les blocs « Informations » et « Evenements » passent en dessous

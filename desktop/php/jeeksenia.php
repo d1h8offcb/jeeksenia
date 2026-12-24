@@ -232,7 +232,7 @@ sendVarToJS('eqType', $plugin->getId());
 							</div>
 							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Sur intrusion}}
-									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand une zone passe en ALARM (au moins une partition armée)}}"></i></sup>
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand une zone passe en ALARM alors qu'au moins une partition est armée}}"></i></sup>
 								</label>
 								<div class="col-sm-7">
 									<div class="jeeksenia-actions" data-configkey="actions_intrusion"></div>
@@ -241,7 +241,7 @@ sendVarToJS('eqType', $plugin->getId());
 							</div>
 							<div class="form-group">
 								<label class="col-sm-4 control-label">{{Sur fin d'intrusion}}
-									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand plus aucune zone n'est en ALARM}}"></i></sup>
+									<sup><i class="fas fa-question-circle tooltips" title="{{Actions exécutées quand l'intrusion se termine : plus aucune zone en ALARM, ou désarmement}}"></i></sup>
 								</label>
 								<div class="col-sm-7">
 									<div class="jeeksenia-actions" data-configkey="actions_fin_intrusion"></div>

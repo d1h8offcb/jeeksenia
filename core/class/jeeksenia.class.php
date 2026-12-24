@@ -446,29 +446,7 @@ public static function deamon_changeAutoMode($mode) {
 		$old_sabotage = $this->getCmdCurrentValue('sabotage');
 		$old_armement = $this->getCmdCurrentValue('armement');
 
-		$xml = $this->xmlKSeniaHttpCall( self::$_urls['zoneStatus'] );
-		$intrusion = null;
-		$sabotage = null;
-		if (is_object($xml)) {
-			$arr = $xml->xpath("//zone");
-			$count = 0;
-			$intrusion = 0;
-			$sabotage = 0;
-			foreach( $arr as $key=>$zone ) {
-				$count += $this->updateChildEQStatus($key,$zone->status, $zone->bypass);
-				// [fork] compute global intrusion / sabotage flags
-				if ((string)$zone->status == 'ALARM') { $intrusion = 1; }
-				if ((string)$zone->status == 'LOST') { $sabotage = 1; }
-			}
-			$this->checkAndUpdateCmd('presence', $count);	// NORMAL ou ALARM ou LOST
-			// [fork] global info commands, usable directly as scenario triggers
-			$this->checkAndUpdateCmd('intrusion', $intrusion);
-			$this->checkAndUpdateCmd('sabotage', $sabotage);
-		}
-		// [fork] fire user-configured actions on intrusion / sabotage transitions
-		$this->fireOnChange($old_intrusion, $intrusion, 'actions_intrusion', 'actions_fin_intrusion', 'intrusion');
-		$this->fireOnChange($old_sabotage, $sabotage, 'actions_sabotage', 'actions_fin_sabotage', 'sabotage');
-
+		// [fork] poll partitions first: an ALARM zone only counts as an intrusion if at least one partition is armed
 		$xml = $this->xmlKSeniaHttpCall( self::$_urls['partitionStatus'] );
 		$anyarmed = null;
 		if (is_object($xml)) {
@@ -487,6 +465,35 @@ public static function deamon_changeAutoMode($mode) {
 		}
 		// [fork] fire user-configured actions on arming transitions
 		$this->fireOnChange($old_armement, $anyarmed, 'actions_armement', 'actions_desarmement', 'armement');
+
+		$xml = $this->xmlKSeniaHttpCall( self::$_urls['zoneStatus'] );
+		$intrusion = null;
+		$sabotage = null;
+		if (is_object($xml)) {
+			$arr = $xml->xpath("//zone");
+			$count = 0;
+			$zonealarm = 0;
+			$sabotage = 0;
+			foreach( $arr as $key=>$zone ) {
+				$count += $this->updateChildEQStatus($key,$zone->status, $zone->bypass);
+				// [fork] compute global zone flags
+				if ((string)$zone->status == 'ALARM') { $zonealarm = 1; }
+				if ((string)$zone->status == 'LOST') { $sabotage = 1; }
+			}
+			$this->checkAndUpdateCmd('presence', $count);	// NORMAL ou ALARM ou LOST
+			// [fork] intrusion = at least one zone in ALARM AND at least one partition armed.
+			// An ALARM zone while everything is disarmed is not an intrusion: the command stays at 0,
+			// so neither the configured actions nor the scenarios fire.
+			// If the partition poll failed ($anyarmed null), the command and the actions are left untouched this cycle.
+			if (!is_null($anyarmed)) {
+				$intrusion = ($zonealarm && $anyarmed) ? 1 : 0;
+				$this->checkAndUpdateCmd('intrusion', $intrusion);
+			}
+			$this->checkAndUpdateCmd('sabotage', $sabotage);
+		}
+		// [fork] fire user-configured actions on intrusion / sabotage transitions
+		$this->fireOnChange($old_intrusion, $intrusion, 'actions_intrusion', 'actions_fin_intrusion', 'intrusion');
+		$this->fireOnChange($old_sabotage, $sabotage, 'actions_sabotage', 'actions_fin_sabotage', 'sabotage');
 		return null;
 	}
 
