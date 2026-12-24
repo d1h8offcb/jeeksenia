@@ -1,5 +1,5 @@
 <span class="cmd cmd-widget" data-type="action" data-subtype="other" data-template="default" data-version="#version#" data-eqLogic_id="#eqLogic_id#" data-cmd_id="#id#" data-cmd_uid="#uid#">
-  <a class="action ui-btn ui-mini ui-btn-inline ui-btn-raised">#name_display#</a>
+  <a class="action ksdispevents-btn ui-btn ui-mini ui-btn-inline ui-btn-raised" style="border-radius:16px; background:#337ab7; color:#fff; text-shadow:none; box-shadow:0 1px 2px rgba(0,0,0,0.2);"><i class="fas fa-history"></i>&nbsp;#name_display#</a>
   <script>
     $('.cmd[data-cmd_uid=#uid#] .action').off('click').on('click', function () {
       jeedom.cmd.execute({id: '#id#'});

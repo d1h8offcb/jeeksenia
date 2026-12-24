@@ -159,23 +159,23 @@ public static function deamon_changeAutoMode($mode) {
 		$type = $this->getConfiguration('type',null);
 		switch($type) {
 			case 'zone': {	// Zone Equipment
-				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'binary', 1, 'PRESENCE',true,'timePresence' );
-				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'string', 1, 'GENERIC_INFO', false, 'jeeksenia::ksstatus' );
+				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'binary', 1, 'PRESENCE',true,'timePresence', null, false, 2 );
+				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'string', 1, 'GENERIC_INFO', false, 'jeeksenia::ksstatus', null, false, 1 );
 				break;
 			}
 			default: {  // Root Equipment
 					// do this only for update such that the initial parameters are set ( ipaddr etc ) and comm can happen with KSENIA
-				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'binary', 1, 'ENERGY_STATE' );
-				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'numeric', 1, 'GENERIC_INFO' );
+				$this->createOrUpdateCommand( 'Etat', 'status', 'info', 'binary', 1, 'ENERGY_STATE', false, null, null, false, 30 );
+				$this->createOrUpdateCommand( 'Présence', 'presence', 'info', 'numeric', 1, 'GENERIC_INFO', false, null, null, false, 31 );
 				// [fork] new info commands usable as scenario triggers
-				$this->createOrUpdateCommand( 'Armement', 'armement', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true );
-				$this->createOrUpdateCommand( 'Intrusion', 'intrusion', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksalarm', null, true );
-				$this->createOrUpdateCommand( 'Sabotage', 'sabotage', 'info', 'binary', 1, 'SABOTAGE', false, 'jeeksenia::ksalarm' );
-				$this->createOrUpdateCommand( 'Product Name', 'productname', 'info', 'string', 1, 'GENERIC_INFO' );
-				$this->createOrUpdateCommand( 'Product Version', 'productversion', 'info', 'string', 1, 'GENERIC_INFO' );
-				$this->createOrUpdateCommand( 'Scénarios', 'scenarios', 'info', 'string', 0, 'GENERIC_INFO' );
-				$this->createOrUpdateCommand( 'Events', 'events', 'info', 'string', 0, 'GENERIC_INFO' );
-				$this->createOrUpdateCommand( 'Show Events', 'getevents', 'action', 'other', 1, 'GENERIC_ACTION',false,'jeeksenia::dispevents' );
+				$this->createOrUpdateCommand( 'Armement', 'armement', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true, 1 );
+				$this->createOrUpdateCommand( 'Intrusion', 'intrusion', 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksalarm', null, true, 2 );
+				$this->createOrUpdateCommand( 'Sabotage', 'sabotage', 'info', 'binary', 1, 'SABOTAGE', false, 'jeeksenia::ksalarm', null, false, 3 );
+				$this->createOrUpdateCommand( 'Product Name', 'productname', 'info', 'string', 1, 'GENERIC_INFO', false, null, null, false, 40 );
+				$this->createOrUpdateCommand( 'Product Version', 'productversion', 'info', 'string', 1, 'GENERIC_INFO', false, null, null, false, 41 );
+				$this->createOrUpdateCommand( 'Scénarios', 'scenarios', 'info', 'string', 0, 'GENERIC_INFO', false, null, null, false, 90 );
+				$this->createOrUpdateCommand( 'Events', 'events', 'info', 'string', 0, 'GENERIC_INFO', false, null, null, false, 91 );
+				$this->createOrUpdateCommand( 'Show Events', 'getevents', 'action', 'other', 1, 'GENERIC_ACTION',false,'jeeksenia::dispevents', null, false, 99 );
 				//plugin specific template must be written plugin::templatename
 
 				//$this->setConfiguration('scenarios',array());
@@ -527,7 +527,8 @@ public static function deamon_changeAutoMode($mode) {
 			foreach ($arr as $idx=>$sc_descr) {
 				if ((string)$sc_descr->abil == "TRUE") {					
 					$result['S_'.$idx]=[ 'id'=>$idx, 'name'=>(string)$scenario_names[$idx] ,'nopin'=>(string)$sc_descr->nopin];
-					$this->createOrUpdateCommand( $scenario_names[$idx], 'S_'.$idx, 'action', 'other', 1, 'GENERIC_ACTION' );
+					// [fork] styled button template for scenario actions (icon/color guessed from the scenario name)
+					$this->createOrUpdateCommand( $scenario_names[$idx], 'S_'.$idx, 'action', 'other', 1, 'GENERIC_ACTION', false, 'jeeksenia::ksaction', null, false, 50 + $idx );
 				}
 			}
 			$this->checkAndUpdateCmd('scenarios', json_encode($result));
@@ -541,8 +542,8 @@ public static function deamon_changeAutoMode($mode) {
 			foreach( $arr as $key=>$partition ) {
 				if (strlen($partition)>0) {
 					// [fork] partition status text uses ALARM_MODE generic type, and a binary arming command is created alongside
-					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'ALARM_MODE', false, 'jeeksenia::ksstatus' );
-					$this->createOrUpdateCommand( (string)$partition.' (armé)', 'A_'.$key, 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true );
+					$this->createOrUpdateCommand( $partition, 'P_'.$key, 'info', 'string', 1, 'ALARM_MODE', false, 'jeeksenia::ksstatus', null, false, 10 + (int)$key );
+					$this->createOrUpdateCommand( (string)$partition.' (armé)', 'A_'.$key, 'info', 'binary', 1, 'GENERIC_INFO', false, 'jeeksenia::ksarmed', null, true, 20 + (int)$key );
 				}
 			}
 		}
@@ -621,7 +622,7 @@ public static function deamon_changeAutoMode($mode) {
 		}
 	}
 
-	public function createOrUpdateCommand( $name, $logicalid, $type, $subtype, $is_visible, $generic_type, $is_inverted=false, $template=null, $targetcmdid=null, $is_historized=false) {
+	public function createOrUpdateCommand( $name, $logicalid, $type, $subtype, $is_visible, $generic_type, $is_inverted=false, $template=null, $targetcmdid=null, $is_historized=false, $order=null) {
 		log::add(JEEKSENIA, 'debug', __METHOD__ .' name:' . $name);
 		$cmd = $this->getCmd(null, $logicalid);
 		if (!is_object($cmd)) {
@@ -646,16 +647,20 @@ public static function deamon_changeAutoMode($mode) {
 				$cmd->setTemplate('mobile',$template );    		//template pour le mobile
 			}
 			// $cmd->setUnite('');
+			// [fork] plugin-managed display order in the tile
+			if (!is_null($order)) {
+				$cmd->setOrder($order);
+			}
 			$cmd->save();
 		} else {
+			$changed = false;
 			if ($cmd->getDisplay('generic_type') == "") {
 				$cmd->setDisplay('generic_type', $generic_type);
-				$cmd->save();
+				$changed = true;
 			}
 			// [fork] apply the plugin widget template to existing commands, unless the user has chosen a custom widget
 			// [fork] jeedom core preSave forces empty cmd templates to 'core::default', so it must be in the default list
 			if (!is_null($template)) {
-				$changed = false;
 				if (in_array($cmd->getTemplate('dashboard'), array('', 'default', 'core::default'))) {
 					$cmd->setTemplate('dashboard',$template );   	//template pour le dashboard
 					$changed = true;
@@ -664,9 +669,14 @@ public static function deamon_changeAutoMode($mode) {
 					$cmd->setTemplate('mobile',$template );   		//template pour le mobile
 					$changed = true;
 				}
-				if ($changed) {
-					$cmd->save();
-				}
+			}
+			// [fork] plugin-managed display order in the tile (info badges first, action buttons last)
+			if (!is_null($order) && $cmd->getOrder() != $order) {
+				$cmd->setOrder($order);
+				$changed = true;
+			}
+			if ($changed) {
+				$cmd->save();
 			}
 		}
 		return $cmd;

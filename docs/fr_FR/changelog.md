@@ -4,6 +4,13 @@
 
 >Pour rappel s'il n'y a pas d'information sur la mise à jour, c'est que celle-ci concerne uniquement de la mise à jour de documentation, de traduction ou de texte.
 
+## 24/12/2026 (v1.0.8 - fork d1h8offcb)
+
+- **Boutons scénarios embellis** : nouveau template `ksaction` (dashboard + mobile) appliqué aux commandes action des scénarios (Armer, Désarmer, ...) : bouton arrondi avec icône et couleur devinées depuis le nom du scénario (rouge + cadenas ouvert pour « désarmer », vert + bouclier pour « armer », bleu + éclair sinon). Le clic reste lié une seule fois à l'exécution du scénario
+- **Bouton Show Events embellis** : bouton arrondi bleu avec icône historique, sur dashboard et mobile (logique du modal inchangée)
+- **Ordre d'affichage piloté par le plugin** : la tuile se lit de haut en bas : Armement, Intrusion, Sabotage, puis les statuts des partitions, les binaires « (armé) », Etat/Présence, puis les boutons de scénarios, Show Events en dernier. L'ordre est ré-appliqué à chaque sauvegarde de l'équipement (un réordonnancement manuel des commandes sera écrasé à la prochaine sauvegarde ; pour une mise en page libre, utiliser la disposition « Table » de la configuration d'affichage de l'équipement)
+- Mise à jour à faire après installation : **redémarrer le daemon** (la classe a changé), **sauvegarder l'équipement racine** et **chaque équipement zone**, puis Ctrl+F5
+
 ## 24/12/2026 (v1.0.7 - fork d1h8offcb)
 
 - **Correctif application des widgets badges** : les templates n'étaient jamais appliqués aux commandes existantes. Cause : le core Jeedom force le widget des commandes sauvegardées à « core::default » (jamais vide), donc le test « widget vide ou default » ne matchait jamais. Le plugin considère maintenant « core::default » comme le widget par défaut et applique les badges (dashboard et mobile indépendamment), sans jamais toucher un widget personnalisé

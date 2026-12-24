@@ -1,0 +1,26 @@
+<div class="cmd cmd-widget #history#" data-type="action" data-subtype="other" data-template="ksaction" data-cmd_id="#id#" data-cmd_uid="#uid#" data-version="#version#" data-eqLogic_id="#eqLogic_id#">
+    <div class="content-xs" style="text-align:center; margin:3px 0;">
+        <a class="btn btn-sm ksaction-btn" style="border-radius:16px; padding:4px 14px; font-weight:500; min-width:100px; color:#fff; text-shadow:none; box-shadow:0 1px 2px rgba(0,0,0,0.2); cursor:pointer;"><span class="ksaction-icon"></span>#name_display#</a>
+    </div>
+    <script>
+        (function() {
+            var btn = document.querySelector('.cmd[data-cmd_uid="#uid#"] .ksaction-btn');
+            if (!btn) { return; }
+            // [fork] icon and color guessed from the scenario name (desarm -> red unlock, arm -> green shield)
+            var name = "#name#".toLowerCase();
+            var disarm = (name.indexOf('désarm') >= 0 || name.indexOf('desarm') >= 0);
+            var arm = (!disarm && name.indexOf('arm') >= 0);
+            var icon = disarm ? 'fa-unlock-alt' : (arm ? 'fa-shield-alt' : 'fa-bolt');
+            var bg = disarm ? '#d9534f' : (arm ? '#5cb85c' : '#337ab7');
+            btn.style.background = bg;
+            btn.querySelector('.ksaction-icon').innerHTML = '<i class="fas ' + icon + '"></i>&nbsp;';
+            if ("#name#" != '#name_display#') {
+                btn.setAttribute('title', "#name#");
+            }
+            // [fork] own click binding (no 'action' class : the core must not execute the scenario twice)
+            btn.addEventListener('click', function() {
+                jeedom.cmd.execute({id: '#id#'});
+            });
+        })();
+    </script>
+</div>
